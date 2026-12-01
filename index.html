@@ -312,14 +312,14 @@
     .result-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
     .result-item {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 12px;
     }
 
     .result-item .label {
@@ -332,6 +332,16 @@
       font-size: 20px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .result-item .sub-val {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
     }
 
     .new-record {
@@ -478,8 +488,19 @@
             <div class="val" id="finalTime">0.0s</div>
           </div>
           <div class="result-item">
-            <div class="label">LEVEL / GRAZE</div>
-            <div class="val" id="finalMeta">Lv.1 / 0</div>
+            <div class="label">LEVEL</div>
+            <div class="val" id="finalLevel">Lv.1</div>
+          </div>
+          <div class="result-item">
+            <div class="label">STARS</div>
+            <div class="val">
+              <span id="finalStars">0</span>
+              <span class="sub-val" id="finalMaxCombo"></span>
+            </div>
+          </div>
+          <div class="result-item">
+            <div class="label">GRAZE</div>
+            <div class="val" id="finalGraze">0</div>
           </div>
         </div>
       </div>
@@ -530,7 +551,10 @@
       const finalScoreEl = document.getElementById("finalScore");
       const finalBestEl = document.getElementById("finalBest");
       const finalTimeEl = document.getElementById("finalTime");
-      const finalMetaEl = document.getElementById("finalMeta");
+      const finalLevelEl = document.getElementById("finalLevel");
+      const finalStarsEl = document.getElementById("finalStars");
+      const finalMaxComboEl = document.getElementById("finalMaxCombo");
+      const finalGrazeEl = document.getElementById("finalGraze");
 
       // High-DPI canvas setup
       function resizeCanvas() {
@@ -754,6 +778,7 @@
       let bonusScore = 0;
       let score = 0;
       let combo = 0;
+      let maxCombo = 0;
       let comboTimer = 0;
       let grazeCount = 0;
       let starsCollected = 0;
@@ -789,6 +814,7 @@
         bonusScore = 0;
         score = 0;
         combo = 0;
+        maxCombo = 0;
         comboTimer = 0;
         grazeCount = 0;
         starsCollected = 0;
@@ -880,7 +906,10 @@
         finalScoreEl.textContent = score;
         finalBestEl.textContent = bestScore;
         finalTimeEl.textContent = `${elapsed.toFixed(1)}s`;
-        finalMetaEl.textContent = `Lv.${level} / ${grazeCount}`;
+        finalLevelEl.textContent = `Lv.${level}`;
+        finalStarsEl.textContent = starsCollected;
+        finalMaxComboEl.textContent = maxCombo > 0 ? `(Max x${maxCombo})` : "";
+        finalGrazeEl.textContent = grazeCount;
         gameOverOverlay.classList.remove("hidden");
       }
 
@@ -1195,6 +1224,7 @@
             if (it.kind === "star") {
               starsCollected++;
               combo = Math.min(combo + 1, 5);
+              maxCombo = Math.max(maxCombo, combo);
               comboTimer = COMBO_DURATION;
               const pts = 50 * combo;
               bonusScore += pts;
