@@ -113,6 +113,39 @@
       text-shadow: 0 0 10px rgba(255, 212, 71, 0.35);
     }
 
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      border: 1px solid rgba(77, 238, 234, 0.45);
+      background: rgba(77, 238, 234, 0.12);
+      color: var(--cyan);
+    }
+
+    .mode-pill[data-diff="easy"] {
+      border-color: rgba(46, 229, 157, 0.5);
+      background: rgba(46, 229, 157, 0.14);
+      color: #2ee59d;
+    }
+
+    .mode-pill[data-diff="normal"] {
+      border-color: rgba(77, 238, 234, 0.45);
+      background: rgba(77, 238, 234, 0.12);
+      color: var(--cyan);
+    }
+
+    .mode-pill[data-diff="hard"] {
+      border-color: rgba(255, 59, 129, 0.55);
+      background: rgba(255, 59, 129, 0.16);
+      color: #ff6b9d;
+    }
+
     .hud-actions {
       display: flex;
       gap: 8px;
@@ -385,6 +418,89 @@
       transform: scale(0.96);
     }
 
+    .overlay-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .secondary-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #d6e4fb;
+      background: rgba(14, 22, 46, 0.72);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(24, 38, 74, 0.9);
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.96);
+    }
+
+    .diff-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 340px;
+      margin-bottom: 18px;
+    }
+
+    .diff-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(12, 18, 38, 0.76);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.1s, box-shadow 0.15s;
+    }
+
+    .diff-btn:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+      color: var(--text);
+    }
+
+    .diff-btn:active {
+      transform: scale(0.96);
+    }
+
+    .diff-btn[data-diff="easy"].active {
+      border-color: #2ee59d;
+      background: rgba(46, 229, 157, 0.16);
+      color: #2ee59d;
+      box-shadow: 0 0 14px rgba(46, 229, 157, 0.25);
+    }
+
+    .diff-btn[data-diff="normal"].active {
+      border-color: var(--cyan);
+      background: rgba(77, 238, 234, 0.16);
+      color: var(--cyan);
+      box-shadow: 0 0 14px rgba(77, 238, 234, 0.25);
+    }
+
+    .diff-btn[data-diff="hard"].active {
+      border-color: var(--pink);
+      background: rgba(255, 59, 129, 0.18);
+      color: #ff6b9d;
+      box-shadow: 0 0 14px rgba(255, 59, 129, 0.28);
+    }
+
     .hint-key {
       margin-top: 12px;
       font-size: 12px;
@@ -409,6 +525,10 @@
         <div class="stat-box">
           <span class="stat-label">Lv</span>
           <span class="stat-value" id="levelVal">1</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Mode</span>
+          <span class="mode-pill" id="modeVal" data-diff="normal">NORMAL</span>
         </div>
       </div>
 
@@ -455,6 +575,12 @@
         </div>
       </div>
 
+      <div class="diff-selector" role="group" aria-label="難易度選択">
+        <button class="diff-btn" type="button" data-diff="easy">EASY</button>
+        <button class="diff-btn active" type="button" data-diff="normal">NORMAL</button>
+        <button class="diff-btn" type="button" data-diff="hard">HARD</button>
+      </div>
+
       <button class="primary-btn" id="startBtn" type="button">GAME START</button>
       <div class="hint-key">Space / Enter でも開始できます</div>
     </section>
@@ -463,7 +589,10 @@
     <section class="overlay hidden" id="pauseOverlay">
       <div class="title-tag">Paused</div>
       <h1 style="font-size: 34px; margin-bottom: 18px;">PAUSED</h1>
-      <button class="primary-btn" id="resumeBtn" type="button">RESUME</button>
+      <div class="overlay-actions">
+        <button class="primary-btn" id="resumeBtn" type="button">RESUME</button>
+        <button class="secondary-btn" id="pauseTitleBtn" type="button">タイトルへ戻る</button>
+      </div>
       <div class="hint-key">P または Esc で再開</div>
     </section>
 
@@ -471,7 +600,8 @@
     <section class="overlay hidden" id="gameOverOverlay">
       <div class="new-record hidden" id="newRecordBadge">NEW HIGH SCORE!</div>
       <div class="title-tag" style="color: var(--pink);">Signal Lost</div>
-      <h1 style="font-size: 36px; margin-bottom: 16px;">GAME OVER</h1>
+      <h1 style="font-size: 36px; margin-bottom: 8px;">GAME OVER</h1>
+      <div class="mode-pill" id="finalModeBadge" data-diff="normal" style="margin-top: 0; margin-bottom: 14px;">NORMAL</div>
 
       <div class="card">
         <div class="result-grid">
@@ -505,7 +635,10 @@
         </div>
       </div>
 
-      <button class="primary-btn" id="retryBtn" type="button">PLAY AGAIN</button>
+      <div class="overlay-actions">
+        <button class="primary-btn" id="retryBtn" type="button">PLAY AGAIN</button>
+        <button class="secondary-btn" id="gameOverTitleBtn" type="button">タイトルへ戻る</button>
+      </div>
       <div class="hint-key">Space / Enter でもリトライ</div>
     </section>
   </div>
@@ -521,8 +654,43 @@
       const COMBO_WARN_TIME = 1.5;
 
       const STORAGE_KEYS = {
-        best: "neon_fall_highscore_v1",
+        legacyBest: "neon_fall_highscore_v1",
+        bestPrefix: "neon_fall_highscore_v1_",
+        difficulty: "neon_fall_difficulty_v1",
         muted: "neon_fall_muted_v1"
+      };
+
+      const DIFFICULTIES = {
+        easy: {
+          label: "EASY",
+          speedMul: 0.8,
+          maxVy: 460,
+          spawnIntervalMul: 1.25,
+          minInterval: 0.22,
+          laserWarnBonus: 0.35,
+          laserWarnMin: 1.05,
+          laserIntervalMul: 1.2
+        },
+        normal: {
+          label: "NORMAL",
+          speedMul: 1.0,
+          maxVy: 560,
+          spawnIntervalMul: 1.0,
+          minInterval: 0.16,
+          laserWarnBonus: 0,
+          laserWarnMin: 0.8,
+          laserIntervalMul: 1.0
+        },
+        hard: {
+          label: "HARD",
+          speedMul: 1.22,
+          maxVy: 660,
+          spawnIntervalMul: 0.78,
+          minInterval: 0.12,
+          laserWarnBonus: -0.2,
+          laserWarnMin: 0.6,
+          laserIntervalMul: 0.8
+        }
       };
 
       const canvas = document.getElementById("gameCanvas");
@@ -532,6 +700,7 @@
       const scoreValEl = document.getElementById("scoreVal");
       const bestValEl = document.getElementById("bestVal");
       const levelValEl = document.getElementById("levelVal");
+      const modeValEl = document.getElementById("modeVal");
       const shieldBadgeEl = document.getElementById("shieldBadge");
       const comboBadgeEl = document.getElementById("comboBadge");
       const comboTextEl = document.getElementById("comboText");
@@ -545,9 +714,13 @@
 
       const startBtn = document.getElementById("startBtn");
       const resumeBtn = document.getElementById("resumeBtn");
+      const pauseTitleBtn = document.getElementById("pauseTitleBtn");
       const retryBtn = document.getElementById("retryBtn");
+      const gameOverTitleBtn = document.getElementById("gameOverTitleBtn");
+      const diffButtons = Array.from(document.querySelectorAll(".diff-btn"));
 
       const newRecordBadge = document.getElementById("newRecordBadge");
+      const finalModeBadgeEl = document.getElementById("finalModeBadge");
       const finalScoreEl = document.getElementById("finalScore");
       const finalBestEl = document.getElementById("finalBest");
       const finalTimeEl = document.getElementById("finalTime");
@@ -689,8 +862,58 @@
       };
 
       let gameState = STATE.TITLE;
-      let bestScore = parseInt(readStorage(STORAGE_KEYS.best, "0"), 10) || 0;
-      bestValEl.textContent = bestScore;
+
+      function loadBestScores() {
+        const scores = { easy: 0, normal: 0, hard: 0 };
+        for (const key of Object.keys(DIFFICULTIES)) {
+          const raw = readStorage(STORAGE_KEYS.bestPrefix + key, null);
+          if (raw !== null) {
+            scores[key] = parseInt(raw, 10) || 0;
+          } else if (key === "normal") {
+            const legacy = parseInt(readStorage(STORAGE_KEYS.legacyBest, "0"), 10) || 0;
+            scores.normal = legacy;
+            if (legacy > 0) {
+              writeStorage(STORAGE_KEYS.bestPrefix + "normal", legacy);
+            }
+          }
+        }
+        return scores;
+      }
+
+      const bestScores = loadBestScores();
+      const savedDiff = readStorage(STORAGE_KEYS.difficulty, "normal");
+      let currentDifficulty = DIFFICULTIES[savedDiff] ? savedDiff : "normal";
+
+      function getBestScore() {
+        return bestScores[currentDifficulty] || 0;
+      }
+
+      function syncDifficultyUI() {
+        const cfg = DIFFICULTIES[currentDifficulty];
+        modeValEl.textContent = cfg.label;
+        modeValEl.dataset.diff = currentDifficulty;
+        finalModeBadgeEl.textContent = cfg.label;
+        finalModeBadgeEl.dataset.diff = currentDifficulty;
+        for (const btn of diffButtons) {
+          btn.classList.toggle("active", btn.dataset.diff === currentDifficulty);
+        }
+      }
+
+      function setDifficulty(diffKey) {
+        if (!DIFFICULTIES[diffKey]) return;
+        currentDifficulty = diffKey;
+        writeStorage(STORAGE_KEYS.difficulty, diffKey);
+        syncDifficultyUI();
+        updateHUD();
+      }
+
+      for (const btn of diffButtons) {
+        btn.addEventListener("click", () => {
+          setDifficulty(btn.dataset.diff);
+          audio.ensure();
+          audio.playGraze();
+        });
+      }
 
       // Background parallax stars
       const bgStars = Array.from({ length: 65 }, (_, i) => ({
@@ -886,6 +1109,15 @@
         pauseOverlay.classList.add("hidden");
       }
 
+      function returnToTitle() {
+        gameState = STATE.TITLE;
+        pauseBtn.hidden = true;
+        pauseOverlay.classList.add("hidden");
+        gameOverOverlay.classList.add("hidden");
+        titleOverlay.classList.remove("hidden");
+        resetRun();
+      }
+
       function endGame() {
         gameState = STATE.GAMEOVER;
         gameOverCooldown = 0.35;
@@ -895,16 +1127,18 @@
         spawnBurst(player.x, player.y, "#ff3b81", 32, 260);
         spawnBurst(player.x, player.y, "#4deeea", 18, 200);
 
-        const isNewRecord = score > bestScore;
+        const prevBest = getBestScore();
+        const isNewRecord = score > prevBest;
         if (isNewRecord) {
-          bestScore = score;
-          writeStorage(STORAGE_KEYS.best, bestScore);
+          bestScores[currentDifficulty] = score;
+          writeStorage(STORAGE_KEYS.bestPrefix + currentDifficulty, score);
         }
+        syncDifficultyUI();
         updateHUD();
 
         newRecordBadge.classList.toggle("hidden", !isNewRecord);
         finalScoreEl.textContent = score;
-        finalBestEl.textContent = bestScore;
+        finalBestEl.textContent = getBestScore();
         finalTimeEl.textContent = `${elapsed.toFixed(1)}s`;
         finalLevelEl.textContent = `Lv.${level}`;
         finalStarsEl.textContent = starsCollected;
@@ -916,6 +1150,8 @@
       startBtn.addEventListener("click", startGame);
       retryBtn.addEventListener("click", startGame);
       resumeBtn.addEventListener("click", resumeGame);
+      pauseTitleBtn.addEventListener("click", returnToTitle);
+      gameOverTitleBtn.addEventListener("click", returnToTitle);
       pauseBtn.addEventListener("click", () => {
         if (gameState === STATE.PLAYING) pauseGame();
         else if (gameState === STATE.PAUSED) resumeGame();
@@ -923,7 +1159,7 @@
 
       function updateHUD() {
         scoreValEl.textContent = score;
-        bestValEl.textContent = Math.max(bestScore, score);
+        bestValEl.textContent = Math.max(getBestScore(), score);
         levelValEl.textContent = level;
         shieldBadgeEl.classList.toggle("visible", !!(player && player.shield));
         const showCombo = combo >= 1 && comboTimer > 0;
@@ -937,7 +1173,8 @@
       }
 
       function spawnHazard() {
-        const speedScale = 1 + (level - 1) * 0.14;
+        const diff = DIFFICULTIES[currentDifficulty];
+        const speedScale = (1 + (level - 1) * 0.14) * diff.speedMul;
         const canSway = level >= 2 && Math.random() < 0.32;
         const isSmallFast = level >= 3 && !canSway && Math.random() < 0.25;
 
@@ -953,7 +1190,7 @@
           baseX: x,
           y: -r - 12,
           r,
-          vy: Math.min(baseVy, 560),
+          vy: Math.min(baseVy, diff.maxVy),
           vx: canSway ? 0 : (Math.random() - 0.5) * (level >= 3 ? 55 : 22),
           swayAmp: canSway ? 38 + Math.random() * 36 : 0,
           swayFreq: canSway ? 2.6 + Math.random() * 1.4 : 0,
@@ -966,6 +1203,7 @@
       }
 
       function spawnLaser() {
+        const diff = DIFFICULTIES[currentDifficulty];
         // Place near player occasionally to encourage movement, with fair warning time
         const nearPlayer = Math.random() < 0.55;
         const x = nearPlayer
@@ -975,7 +1213,7 @@
         lasers.push({
           x,
           width: 34,
-          warnTime: Math.max(0.8, 1.15 - (level - 3) * 0.05),
+          warnTime: Math.max(diff.laserWarnMin, 1.15 - (level - 3) * 0.05 + diff.laserWarnBonus),
           activeTime: 0.36,
           timer: 0,
           fired: false,
@@ -1112,11 +1350,14 @@
         }
 
         // Spawners
+        const diff = DIFFICULTIES[currentDifficulty];
         hazardTimer -= dt;
         if (hazardTimer <= 0) {
           spawnHazard();
-          const minInterval = 0.16;
-          const baseInterval = Math.max(minInterval, 0.56 - (level - 1) * 0.055);
+          const baseInterval = Math.max(
+            diff.minInterval,
+            (0.56 - (level - 1) * 0.055) * diff.spawnIntervalMul
+          );
           hazardTimer = baseInterval * (0.7 + Math.random() * 0.6);
         }
 
@@ -1136,7 +1377,9 @@
           laserTimer -= dt;
           if (laserTimer <= 0) {
             spawnLaser();
-            laserTimer = Math.max(2.6, 5.4 - (level - 3) * 0.45) + Math.random() * 1.4;
+            laserTimer =
+              Math.max(2.6, 5.4 - (level - 3) * 0.45) * diff.laserIntervalMul +
+              Math.random() * 1.4;
           }
         }
 
@@ -1488,6 +1731,7 @@
         requestAnimationFrame(frame);
       }
 
+      syncDifficultyUI();
       resetRun();
       gameState = STATE.TITLE;
       requestAnimationFrame(frame);
