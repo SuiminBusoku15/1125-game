@@ -151,7 +151,7 @@
       right: 14px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       pointer-events: none;
       z-index: 3;
       font-size: 12px;
@@ -179,8 +179,54 @@
     }
 
     .badge.combo {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      min-width: 98px;
+      padding: 5px 10px 6px;
+      border-radius: 12px;
       border-color: rgba(255, 212, 71, 0.45);
       color: var(--gold);
+      transition: opacity 0.2s, transform 0.2s, color 0.15s, border-color 0.15s;
+    }
+
+    .combo-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+    }
+
+    .combo-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      transform-origin: left center;
+      background: linear-gradient(90deg, #ffd447, #ffe885);
+      box-shadow: 0 0 8px rgba(255, 212, 71, 0.55);
+    }
+
+    .badge.combo.warning {
+      border-color: rgba(255, 77, 109, 0.85);
+      color: #ff7b54;
+      animation: comboWarnBlink 0.34s ease-in-out infinite alternate;
+    }
+
+    .badge.combo.warning .combo-fill {
+      background: linear-gradient(90deg, #ff3b81, #ff9f43);
+      box-shadow: 0 0 10px rgba(255, 59, 129, 0.75);
+    }
+
+    @keyframes comboWarnBlink {
+      from {
+        opacity: 1;
+        box-shadow: 0 0 12px rgba(255, 59, 129, 0.35);
+      }
+      to {
+        opacity: 0.42;
+        box-shadow: 0 0 4px rgba(255, 59, 129, 0.1);
+      }
     }
 
     .overlay {
@@ -364,7 +410,12 @@
 
     <div class="status-strip">
       <div class="badge" id="shieldBadge">SHIELD ACTIVE</div>
-      <div class="badge combo" id="comboBadge">COMBO x1</div>
+      <div class="badge combo" id="comboBadge">
+        <span id="comboText">COMBO x1</span>
+        <div class="combo-track">
+          <div class="combo-fill" id="comboFill"></div>
+        </div>
+      </div>
     </div>
 
     <!-- Title Screen -->
@@ -445,6 +496,8 @@
       // Logical coordinate space
       const W = 480;
       const H = 720;
+      const COMBO_DURATION = 5.5;
+      const COMBO_WARN_TIME = 1.5;
 
       const STORAGE_KEYS = {
         best: "neon_fall_highscore_v1",
@@ -460,6 +513,8 @@
       const levelValEl = document.getElementById("levelVal");
       const shieldBadgeEl = document.getElementById("shieldBadge");
       const comboBadgeEl = document.getElementById("comboBadge");
+      const comboTextEl = document.getElementById("comboText");
+      const comboFillEl = document.getElementById("comboFill");
       const muteBtn = document.getElementById("muteBtn");
       const pauseBtn = document.getElementById("pauseBtn");
 
@@ -842,10 +897,13 @@
         bestValEl.textContent = Math.max(bestScore, score);
         levelValEl.textContent = level;
         shieldBadgeEl.classList.toggle("visible", !!(player && player.shield));
-        const showCombo = combo >= 2 && comboTimer > 0;
+        const showCombo = combo >= 1 && comboTimer > 0;
         comboBadgeEl.classList.toggle("visible", showCombo);
+        comboBadgeEl.classList.toggle("warning", showCombo && comboTimer <= COMBO_WARN_TIME);
         if (showCombo) {
-          comboBadgeEl.textContent = `COMBO x${Math.min(combo, 5)}`;
+          comboTextEl.textContent = `COMBO x${Math.min(combo, 5)}`;
+          const ratio = Math.max(0, Math.min(1, comboTimer / COMBO_DURATION));
+          comboFillEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
         }
       }
 
@@ -1137,7 +1195,7 @@
             if (it.kind === "star") {
               starsCollected++;
               combo = Math.min(combo + 1, 5);
-              comboTimer = 5.5;
+              comboTimer = COMBO_DURATION;
               const pts = 50 * combo;
               bonusScore += pts;
               audio.playStar(combo);
